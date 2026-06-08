@@ -1,0 +1,78 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*secret*
+*token*
+
+# Runtime data
+runs/
+outputs/
+logs/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+
+# Datasets and local samples
+CCPD2019/
+CCPD2020/
+ccpdadd/
+datasets/
+
+# Model weights and generated ML artifacts
+*.pt
+*.pth
+*.onnx
+*.engine
+*.weights
+
+# Office/thesis/generated report files
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.pdf
+~$*
+111/
+ppt_doc_images/
+
+# Spreadsheet exports can contain cloud model drafts or local identifiers.
+# Keep only intentionally reviewed public files by force-adding them if needed.
+*.xls
+*.xlsx
+
+# Keil / STM32 build outputs
+stm32/SmartParking_STM32/MDK-ARM/SmartParking_STM32/
+*.o
+*.d
+*.crf
+*.lst
+*.map
+*.lnp
+*.axf
+*.hex
+*.bin
+*.htm
+*.build_log.htm
+*.uvguix.*
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

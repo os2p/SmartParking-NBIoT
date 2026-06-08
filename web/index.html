@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>基于 NB-IoT 的智能停车管理系统</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">P</div>
+          <div>
+            <strong>基于 NB-IoT 的智能停车管理系统</strong>
+            <span>Smart Parking Console</span>
+          </div>
+        </div>
+        <nav>
+          <button class="nav active" data-view="dashboard">总览</button>
+          <button class="nav" data-view="parking">出入场</button>
+          <button class="nav" data-view="spaces">车位</button>
+          <button class="nav" data-view="users">用户</button>
+          <button class="nav" data-view="portal">用户端</button>
+        </nav>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div>
+            <h1 id="viewTitle">总览</h1>
+            <p id="viewHint">车位、车辆、收费与识别状态</p>
+          </div>
+          <button id="refreshBtn">刷新</button>
+        </header>
+
+        <section id="dashboard" class="view active">
+          <div class="stats" id="stats"></div>
+          <div class="monitor-layout">
+            <div class="panel camera-panel">
+              <div class="panel-head">
+                <div>
+                  <h2 id="cameraTitle">入口摄像头</h2>
+                  <span id="cameraHint">当前识别状态：入场</span>
+                </div>
+                <strong class="mode-badge entry" id="modeBadge">入场</strong>
+              </div>
+              <div class="camera-controls">
+                <label>摄像头索引<input id="cameraIndex" type="number" value="1" min="0" /></label>
+                <label>识别状态
+                  <select id="cameraAction">
+                    <option value="entry">入场</option>
+                    <option value="exit">出场</option>
+                  </select>
+                </label>
+                <button id="cameraApply" type="button">应用到画面</button>
+              </div>
+              <div class="camera-wrap">
+                <img id="cameraFeed" alt="摄像头实时识别画面" />
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h2>车位状态</h2>
+                <button id="clearBtn" class="danger">一键清场</button>
+              </div>
+              <div class="space-grid compact" id="spaceGrid"></div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-head"><h2>在场车辆</h2></div>
+              <table>
+                <thead><tr><th>车牌</th><th>车位</th><th>入场时间</th><th>来源</th></tr></thead>
+                <tbody id="activeRecords"></tbody>
+              </table>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2>今日出场</h2></div>
+              <table>
+                <thead><tr><th>车牌</th><th>时长</th><th>费用</th><th>出场时间</th><th>操作</th></tr></thead>
+                <tbody id="todayRecords"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="parking" class="view">
+          <div class="two-col">
+            <form class="panel form" id="entryForm">
+              <div class="panel-head"><h2>手动入场</h2></div>
+              <label>车牌号<input name="plate" required placeholder="鄂A12345" /></label>
+              <label>车牌颜色
+                <select name="color"><option value="green">绿牌</option><option value="blue">蓝牌</option></select>
+              </label>
+              <label>指定车位<input name="space_code" placeholder="留空自动分配" /></label>
+              <button>确认入场</button>
+            </form>
+            <form class="panel form" id="exitForm">
+              <div class="panel-head"><h2>出场结算</h2></div>
+              <label>车牌号<input name="plate" required placeholder="鄂A12345" /></label>
+              <button>确认出场并扣费</button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>停车记录</h2></div>
+            <table>
+              <thead><tr><th>车牌</th><th>车位</th><th>入场</th><th>出场</th><th>费用</th><th>状态</th></tr></thead>
+              <tbody id="recordRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="spaces" class="view">
+          <div class="panel">
+            <div class="panel-head"><h2>车位维护</h2><span>当前阶段全部车位采用虚拟状态维护</span></div>
+            <div id="spaceList" class="space-list"></div>
+          </div>
+        </section>
+
+        <section id="users" class="view">
+          <div class="two-col">
+            <form class="panel form" id="userForm">
+              <div class="panel-head"><h2>新增用户</h2></div>
+              <label>姓名<input name="name" required /></label>
+              <label>手机号<input name="phone" /></label>
+              <label>绑定车牌<input name="plate" /></label>
+              <label>初始余额<input name="balance" type="number" step="0.01" value="0" /></label>
+              <button>创建用户</button>
+            </form>
+            <form class="panel form" id="rechargeForm">
+              <div class="panel-head"><h2>充值</h2></div>
+              <label>用户 ID<input name="user_id" required type="number" /></label>
+              <label>金额<input name="amount" required type="number" step="0.01" /></label>
+              <button>确认充值</button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>用户列表</h2></div>
+            <table>
+              <thead><tr><th>ID</th><th>姓名</th><th>手机号</th><th>余额</th><th>创建时间</th></tr></thead>
+              <tbody id="userRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="portal" class="view">
+          <div class="panel form">
+            <div class="panel-head"><h2>用户端查询</h2></div>
+            <div class="inline-form">
+              <input id="portalPlate" placeholder="输入绑定车牌" />
+              <button id="portalBtn">查询</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>车辆与停车记录</h2></div>
+            <div id="portalInfo" class="message"></div>
+            <table>
+              <thead><tr><th>车牌</th><th>入场</th><th>出场</th><th>时长</th><th>费用</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody id="portalRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="toast"></div>
+    <script src="/static/app.js?v=20260510"></script>
+  </body>
+</html>
